@@ -1,0 +1,6 @@
+bakong-khqr
+flask
+flask-cors
+python-dotenv
+pymysql
+requests
