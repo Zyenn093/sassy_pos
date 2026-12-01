@@ -42,4 +42,8 @@ return [
         'staff_password' => env('STAFF_SEED_PASSWORD'),
     ],
 
+    'khqr' => [
+        'url' => env('KHQR_SERVICE_URL', 'http://127.0.0.1:5000'),
+    ],
+
 ];

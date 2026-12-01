@@ -21,8 +21,8 @@ Route::post('/cart/checkout', [UserController::class, 'checkout'])->middleware('
 
 Route::post('/cart/khqr/generate', function (Request $request) {
     try {
-        $response = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'timeout' => 15])
-            ->post('http://127.0.0.1:5000/generate', $request->all());
+        $response = \Illuminate\Support\Facades\Http::timeout(15)
+            ->post(rtrim(config('services.khqr.url'), '/') . '/generate', $request->all());
         return response()->json($response->json(), $response->status());
     } catch (\Exception $exception) {
         return response()->json(['success' => false, 'message' => 'KHQR service unavailable'], 503);
@@ -31,8 +31,8 @@ Route::post('/cart/khqr/generate', function (Request $request) {
 
 Route::post('/cart/khqr/check-by-id', function (Request $request) {
     try {
-        $response = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'timeout' => 15])
-            ->post('http://127.0.0.1:5000/check-by-id', $request->all());
+        $response = \Illuminate\Support\Facades\Http::timeout(15)
+            ->post(rtrim(config('services.khqr.url'), '/') . '/check-by-id', $request->all());
         return response()->json($response->json(), $response->status());
     } catch (\Exception $exception) {
         return response()->json(['success' => false, 'message' => 'KHQR service unavailable'], 503);

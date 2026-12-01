@@ -64,3 +64,15 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Deploying on Railway
+
+Create a Railway service from the repository root. Railpack detects Laravel, installs Composer and npm dependencies, builds the Vite assets, and runs Laravel migrations at startup.
+
+Run the test suite with `composer test`.
+
+The app requires a persistent MySQL service. In the Laravel service, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, and `DB_CONNECTION=mysql`. Reference the MySQL service's `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, and `MYSQLPASSWORD` as `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`. Set `RAILPACK_PHP_EXTENSIONS=pdo_mysql`. Railway resources may consume trial credits or incur charges.
+
+The KHQR integration is a separate Python service. Create another service from the same repository with its root directory set to `python-khqr`. Set its database variables to the same MySQL service, and provide `BAKONG_TOKEN`, `MERCHANT_BAKONG_ID`, `MERCHANT_NAME`, and `MERCHANT_CITY`. Set `KHQR_SERVICE_URL` in the Laravel service to the KHQR service's private Railway URL. Telegram notification variables are optional.
+
+To provision admin and staff accounts, set strong `ADMIN_SEED_PASSWORD` and `STAFF_SEED_PASSWORD` values in Railway, then run `php artisan db:seed --class=AdminSeeder` once. Do not use `.env.example` values as production credentials.

@@ -34,7 +34,7 @@ try:
     khqr = KHQR(BAKONG_TOKEN)
     logger.info(f"✅ KHQR initialized — merchant: {MERCHANT_ID}")
 except Exception as e:
-    logger.error(f"❌ KHQR init failed: {e}")
+    logger.error("KHQR initialization failed (%s).", type(e).__name__)
     khqr = None
 
 
@@ -74,7 +74,7 @@ def send_telegram(amount, currency, bill_number):
         )
         logger.info(f"✅ Telegram notification sent for {bill_number}")
     except Exception as e:
-        logger.error(f"❌ Telegram error: {e}")
+        logger.error("Telegram request failed (%s).", type(e).__name__)
 
 
 # ── Routes ──────────────────────────────────────────────────────────────────
@@ -123,8 +123,8 @@ def generate():
         logger.info(f"✅ QR generated: bill={bill} amount={total} {currency}")
 
     except Exception as e:
-        logger.error(f"❌ QR generation error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        logger.error("QR generation failed (%s).", type(e).__name__)
+        return jsonify({'success': False, 'message': 'QR generation failed'}), 500
 
     # Save to DB
     expires = datetime.datetime.now() + datetime.timedelta(minutes=30)
@@ -140,8 +140,8 @@ def generate():
             payment_id = cur.lastrowid
         conn.close()
     except Exception as e:
-        logger.error(f"❌ DB error: {e}")
-        return jsonify({'success': False, 'message': f'DB error: {e}'}), 500
+        logger.error("Payment database operation failed (%s).", type(e).__name__)
+        return jsonify({'success': False, 'message': 'Payment could not be saved'}), 503
 
     return jsonify({
         'success'     : True,
@@ -171,7 +171,8 @@ def check_by_id():
             p = cur.fetchone()
         conn.close()
     except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+        logger.error("Payment status lookup failed (%s).", type(e).__name__)
+        return jsonify({'success': False, 'message': 'Payment status unavailable'}), 503
 
     if not p:
         return jsonify({'success': False, 'message': 'Not found'}), 404
@@ -188,7 +189,7 @@ def check_by_id():
         status = khqr.check_payment(p['md5'])
         is_paid = (status == 'PAID')
     except Exception as e:
-        logger.error(f"❌ check_payment error: {e}")
+        logger.error("Payment check failed (%s).", type(e).__name__)
         is_paid = False
 
     _bump(pid)
@@ -240,8 +241,9 @@ def _bump(pid):
 
 
 if __name__ == '__main__':
-    print(f"🚀 KHQR Service starting on port 5000")
+    port = int(os.getenv('PORT', 5000))
+    print(f"🚀 KHQR Service starting on port {port}")
     print(f"💳 Merchant ID : {MERCHANT_ID}")
     print(f"🏪 Merchant    : {MERCHANT_NAME}")
     print(f"🏙️  City        : {MERCHANT_CITY}")
-    app.run(host='127.0.0.1', port=5000, debug=False)
+    app.run(host='0.0.0.0', port=port, debug=False)
